@@ -1,6 +1,6 @@
 # Builds and tests the desktop app on Windows, macOS and Linux and the
 # browser extension for Chromium and Firefox.
-# A tag like v2.0.0 also creates a draft GitHub release with all files.
+# A tag like v2.0.0 also creates one draft GitHub release with all files.
 name: Build
 
 on:
@@ -40,8 +40,35 @@ jobs:
           path: anti-doomscroll-timer/browser-extension/dist/*.zip
           if-no-files-found: error
 
+  # Only for tags: create the draft release once, before the app builds start.
+  # If every build created it on its own, two jobs finishing at the same time
+  # could each make a separate draft.
+  release:
+    name: Create draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    steps:
+      - id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Reuse a draft or release with this tag, for example on a re-run.
+          id=$(gh api "repos/$REPO/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$REPO/releases" -f tag_name="$TAG" -f name="Anti-Doomscroll Timer $TAG" -F draft=true --jq .id)
+          fi
+          echo "Release id: $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   desktop:
     name: App (${{ matrix.name }})
+    needs: release
+    # Runs for branches and pull requests too, where the release job is skipped.
+    if: ${{ !failure() && !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -105,11 +132,9 @@ jobs:
         with:
           projectPath: anti-doomscroll-timer/desktop
           args: ${{ matrix.args }}
-          # Only for tags: create (or add to) a draft release.
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('Anti-Doomscroll Timer {0}', github.ref_name) || '' }}
-          releaseDraft: true
-          prerelease: false
+          # Only for tags: add the files to the draft from the release job.
+          # Empty for branches and pull requests, so nothing is uploaded.
+          releaseId: ${{ needs.release.outputs.id }}
 
       - uses: actions/upload-artifact@v7
         with:
