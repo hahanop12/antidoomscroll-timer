@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Anti-Doomscroll Timer",
+  "description": "Counts YouTube Shorts and Instagram Reels for the Anti-Doomscroll Timer desktop app.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["nativeMessaging"],
+  "host_permissions": ["*://*.youtube.com/*", "*://*.instagram.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*", "*://*.instagram.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyPUOVBa/UsIMaDFFE4hJjBH4r1FC0b4ZK0x/sZ6rztUPGA0j4LvOOFGEIIy1KLKfnh3EeJzzbEHu11zFTjF8CmdqNk8Nvivwcc4pDuiUxzXSDgP4s+Q2EDrvzBFyPInUiFcwu0yQUc0Nxrj8sE8vUoJcBh/gsWriexDEr8PO00wY2AKb/GMozamMyKZV6TgkVVliZ3+owqdHRFLDwIm//6Ofx+x7f8RvE8U2Tdm6pgpTKeqon/lSHiGdNBlC5oHlUYBg4Bov2a7pVsqywLQNAC7rivKAOFwK+Swt4U0j9NXlhN5rPPMDqAHj8BQPL4SDi4zTDTqLs8N6BjTWDSejEQIDAQAB",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "anti-doomscroll-timer@antidoomscroll",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}
