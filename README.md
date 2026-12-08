@@ -1,132 +1,166 @@
 # Anti-Doomscroll Timer
 
-**Anti-Doomscroll Timer** is a lightweight, privacy-focused productivity tool designed to help you regain control over your screen time by actively restricting the consumption of short-form videos like YouTube Shorts and Instagram Reels. By combining a browser extension with a native Windows desktop GUI, it counts the videos you watch and tracks your active viewing time, automatically closing your browsers or putting your PC into standby once your limits are reached. It is perfect for anyone struggling with digital distractions who wants a firm, automated barrier to end mindless scrolling.
+**Anti-Doomscroll Timer** helps you stop endless scrolling through YouTube Shorts and Instagram Reels. A small desktop app counts the Shorts and Reels you watch and keeps the time. When your time or video limit is reached, it closes your browsers and, if you want, puts the computer to sleep.
+
+It runs on **Windows, macOS and Linux**. The browser extension works in **Chrome, Edge, Brave, Opera and Firefox**. Safari support is in progress. All browsers share **one limit**: they all report to the same app.
 
 ---
 
 ## ⏱️ Features
 
-- **Dual-Limit Monitoring**: Set a strict time limit (e.g., 15 minutes) or a maximum video count (e.g., 10 Reels/Shorts), or both.
-- **Smart Window Management**: Automatically terminates popular browser processes (Chrome, Edge, Firefox, Brave, etc.) when your limits are reached.
-- **System Standby Option**: Directly puts your Windows PC to sleep to force you to step away from the screen.
-- **Grace Period (Last-Video Warning)**: When you reach your video limit, the app enters a warning state ("Last Video!") and changes color. It lets you finish the current video and only triggers the block once you attempt to scroll to the next one.
-- **Privacy First & Local**: Runs entirely on your local machine. No external tracking, no cloud telemetry, and no data leaves your computer.
-- **Reliable SPA Tracking**: Browser extension utilizes both history state updates and standard tab changes, ensuring accurate tracking even when YouTube/Instagram load new videos dynamically without refreshing the page.
+- **Time and video limit**: for example 15 minutes or 5 videos, whichever comes first. A video limit of 0 means time only.
+- **Last-video warning**: when you reach the video limit, the app shows "Last video!" in orange. You can finish that video; the next one ends the session.
+- **Actions at the end**: close the browsers, then put the computer to sleep (each can be switched off).
+- **One limit for all browsers**: Chrome, Edge, Brave, Opera and Firefox all count towards the same session.
+- **Only Shorts and Reels count**: YouTube `/shorts/…`, Instagram `/reel/…` and `/reels/…`. Normal YouTube videos do not count. Watching the same Short twice counts once.
+- **Five languages**: English, Deutsch, Français, 中文, Русский. Light, dark or system theme.
+- **Runs in the tray / menu bar** and can start at login (switch it off in the settings).
+- **Private**: everything stays on your computer. The extension talks only to the app on your machine; nothing is sent to the internet.
 
 ---
 
-## 📋 Prerequisites
+## 📥 Installation
 
-To run this tool, your system must meet the following requirements:
-- **Operating System**: Windows 10 or Windows 11.
-- **Python**: Python >= 3.10 installed on your system.
-- **Browser**: Any Chromium-based web browser (such as Google Chrome, Microsoft Edge, Brave, Opera, etc.).
-- **Microsoft Edge WebView2 Runtime**: Used to display the app window. It is preinstalled on Windows 10 and 11; if it is missing, install it from Microsoft.
+Download the files for your system from the [Releases page](https://github.com/hahanop12/antidoomscroll-timer/releases):
+
+| System | File |
+|---|---|
+| Windows 10/11 | `…_x64-setup.exe` or `…_x64_en-US.msi` |
+| macOS 11 or later (Apple Silicon and Intel) | `…_universal.dmg` |
+| Linux (Debian, Ubuntu, Mint, …) | `…_amd64.deb` |
+| Linux (other) | `…_amd64.AppImage` |
+| Browser extension | `anti-doomscroll-timer-chromium-….zip` and `anti-doomscroll-timer-firefox-….zip` |
+
+Install the app first, start it once, then install the extension. At every start the app registers itself with your browsers, so there is no setup script to run. A browser that was installed later is picked up at the next app start.
+
+### Windows
+
+1. Run the setup `.exe` (or the `.msi`).
+2. The app is not signed yet, so Windows SmartScreen may show "Windows protected your PC". Click **More info → Run anyway**.
+3. The app starts in the tray (bottom right, maybe behind the **^** arrow). Closing the window keeps it running there; use **Quit** in the tray menu to end it.
+
+### macOS
+
+1. Open the `.dmg` and drag **Anti-Doomscroll Timer** into **Applications**. Start it from there, not from the disk image: the browsers start the helper `adt-host` from where the app lies.
+2. The app is not signed yet, so macOS says it "cannot be opened" or "is damaged". Open **System Settings → Privacy & Security** and click **Open Anyway** next to the app's name, or right-click the app in Finder and choose **Open**. If macOS still refuses, run this once in Terminal:
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Anti-Doomscroll Timer.app"
+   ```
+
+3. The first time a limit closes your browsers, macOS asks whether Anti-Doomscroll Timer may control each browser. Click **OK**. If you decline, the app still closes the browsers, just less gently (they may offer to restore tabs at the next start). You can change this later in **System Settings → Privacy & Security → Automation**.
+4. The timer appears next to the icon in the menu bar while it runs.
+
+### Linux
+
+- **.deb**: `sudo apt install ./anti-doomscroll-timer_…_amd64.deb`
+- **AppImage**: `chmod +x Anti-Doomscroll*.AppImage` and run it. The app copies its helper to `~/.local/share/com.antidoomscroll.timer/` so the browsers can still find it after the AppImage is closed.
+- The tray icon needs a desktop with tray support (on GNOME: the "AppIndicator" extension).
+- "Sleep" uses `systemctl suspend`, which most desktops allow without a password.
+- Browsers installed as **Snap or Flatpak** keep extensions from starting programs on your computer. Use the `.deb`/`.rpm` version of your browser, or the official repository of Chrome, Edge, Brave or Firefox.
 
 ---
 
-## ⚙️ Installation & Setup
+## 🧩 Browser extension
 
-Follow these step-by-step instructions to get the tool up and running on your PC:
+The extension is not in the browser stores yet, so it is installed by hand. Unzip the matching ZIP into a folder that stays where it is (for example `Documents/anti-doomscroll-extension`).
 
-### Step 1: Clone the Repository
-Clone the repository to your local machine and navigate into the project directory:
+### Chrome, Edge, Brave, Opera (Chromium ZIP)
+
+1. Open the extensions page: `chrome://extensions`, `edge://extensions`, `brave://extensions` or `opera://extensions`.
+2. Switch on **Developer mode**.
+3. Click **Load unpacked** and pick the unzipped folder.
+4. The extension ID must be `cmolabkbegnfbomhhbalopppbicghidb`; the app only accepts this ID.
+
+Chrome may show a warning about developer-mode extensions at start. That is expected for extensions outside the store.
+
+### Firefox (Firefox ZIP)
+
+Firefox only keeps add-ons that Mozilla has signed. Until the add-on is on addons.mozilla.org:
+
+- **Try it**: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json` in the unzipped folder. It stays until Firefox is closed.
+- **Keep it** (Firefox Developer Edition, Nightly or ESR only): set `xpinstall.signatures.required` to `false` in `about:config`, then install the ZIP via **about:addons → ⚙ → Install Add-on From File…**.
+
+### Safari
+
+Coming later: Safari needs an extension bundled inside the app, which has to be signed with an Apple Developer account.
+
+---
+
+## 🚀 Usage
+
+1. Click **⚙** to set the time limit, the video limit and what happens at the end.
+2. Click **Start Timer** and open Shorts or Reels in any browser with the extension.
+3. The counter shows `watched / limit`. At the last allowed video it turns orange ("Last video!").
+4. When the time runs out or you scroll past the last video, the app shows a red message and, after half a second, closes the browsers and then puts the computer to sleep (as set).
+5. **Stop** ends the session without any action.
+
+The settings are saved here:
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\com.antidoomscroll.timer\config.json` |
+| macOS | `~/Library/Application Support/com.antidoomscroll.timer/config.json` |
+| Linux | `~/.config/com.antidoomscroll.timer/config.json` |
+
+---
+
+## ⚙️ How it works
+
+```
+Browser extension (TypeScript) ──native messaging──> adt-host (Rust) ──TCP 127.0.0.1:9005──> desktop app (Tauri: Rust + TypeScript)
+```
+
+- The **extension** watches the address of YouTube and Instagram tabs. For every new Short or Reel it sends the address (without query) to `adt-host`.
+- **adt-host** is a tiny program that the browser starts. It passes each address on to the app as one JSON line, `{"url": "…"}`, and drops it if the app is not running.
+- The **app** listens only on `127.0.0.1:9005` (your own computer), runs the timer and the actions, and writes the native-messaging registration for every browser at each start:
+  - Windows: registry keys under `HKEY_CURRENT_USER\Software\…\NativeMessagingHosts` for Chrome, Chromium, Edge, Brave and Firefox.
+  - macOS: `~/Library/Application Support/<browser>/NativeMessagingHosts/` and `~/Library/Application Support/Mozilla/NativeMessagingHosts/`.
+  - Linux: `~/.config/<browser>/NativeMessagingHosts/` and `~/.mozilla/native-messaging-hosts/`.
+
+---
+
+## 🛠️ Building from source
+
+You need [Rust](https://rustup.rs) (stable), [Node.js](https://nodejs.org) 22 or later and, on Linux, the [Tauri system packages](https://v2.tauri.app/start/prerequisites/).
+
 ```bash
 git clone https://github.com/hahanop12/antidoomscroll-timer.git
 cd antidoomscroll-timer/anti-doomscroll-timer
+
+# Desktop app
+cd desktop
+npm install
+npm run tauri dev       # run with live reload
+npm run test            # Rust unit tests (app and adt-host)
+npm run tauri build     # installers in ../target/release/bundle/
+
+# Browser extension
+cd ../browser-extension
+npm install
+npm test
+npm run build           # dist/chromium/ and dist/firefox/
 ```
 
-### Step 2: Install Python Dependencies
-Install the required packages using `pip`. These include `pywebview` (shows the HTML/CSS/JavaScript interface in a native window) and `cryptography` (for secure extension configuration):
-```bash
-pip install -r app/requirements.txt
-```
+| Folder | Contents |
+|---|---|
+| `anti-doomscroll-timer/desktop/` | Tauri app: `src/` is the window (TypeScript), `src-tauri/src/` the core (Rust: timer, settings, TCP server, actions, browser registration) |
+| `anti-doomscroll-timer/host/` | `adt-host`, the native-messaging helper (Rust) |
+| `anti-doomscroll-timer/browser-extension/` | the extension for all browsers (TypeScript) |
+| `.github/workflows/build.yml` | builds Windows, macOS, Linux and the extension ZIPs; a `v*` tag creates a draft release |
 
-### Step 3: Run the Setup Script
-Run the automated installation script. This script installs any missing packages, generates a secure unique keypair for the browser extension, creates the manifests with absolute system paths, and registers the Native Messaging Host in your Windows Registry:
-```bash
-python setup.py
-```
-> [!NOTE]
-> The Registry changes are written under `HKEY_CURRENT_USER\Software\Google\Chrome\NativeMessagingHosts` and `HKEY_CURRENT_USER\Software\Developer\NativeMessagingHosts` so they do not require Administrator privileges.
+[`TESTING.md`](anti-doomscroll-timer/TESTING.md) lists the tests and what has been tested on which system.
 
-### Step 4: Install the Browser Extension
-1. Open your browser (Chrome or Edge) and navigate to the extensions page:
-   - For **Chrome**: Go to `chrome://extensions/`
-   - For **Edge**: Go to `edge://extensions/`
-2. Enable **Developer mode** using the toggle switch (usually in the top right or top left).
-3. Click on the **"Load unpacked"** (Entpackte Erweiterung laden) button.
-4. Select the `extension/` folder located inside your cloned `anti-doomscroll-timer` project directory.
-5. The extension is now loaded and will communicate automatically with the desktop application.
-
----
-
-## 🚀 Usage / Quick Start
-
-To start using the tool:
-
-1. Launch the desktop GUI app:
-   ```bash
-   python app/main.py
-   ```
-2. Configure your limits:
-   - **Time Limit**: The total amount of time you are allowed to browse before actions are triggered (e.g., 15 minutes).
-   - **Video Limit**: The maximum number of Shorts or Reels you are allowed to view.
-3. Select your desired actions:
-   - **Close Browser**: Forcefully closes all active browser windows (Chrome, Edge, Firefox, Brave, etc.) when limits are exceeded.
-   - **PC Standby**: Puts your PC into standby mode.
-4. Click **Start Timer** (green button).
-   - The app will display a live countdown timer and a counter showing the number of videos watched.
-   - Each time you watch a YouTube Short or Instagram Reel, the browser extension detects the event and securely communicates it to the GUI, incrementing the counter.
-5. To stop the tracking manually at any time, click **Stop** (red button).
-
----
-
-## 📂 Folder Structure
-
-Here is an overview of the project file tree and where key components reside:
-
-```
-anti-doomscroll-timer/
-├── app/
-│   ├── main.py              # Desktop app: timer, socket server, system actions (opens the web UI via pywebview)
-│   ├── web/                 # User interface
-│   │   ├── index.html       # Layout
-│   │   ├── style.css        # Light / dark themes
-│   │   ├── app.js           # UI logic, talks to main.py through window.pywebview.api
-│   │   └── i18n.js          # Translations (DE, EN, FR, ZH, RU)
-│   ├── requirements.txt     # Python application dependencies
-│   └── config.json          # Persistent configuration settings
-├── bridge/
-│   ├── host.py              # Native Messaging Host reading browser messages
-│   ├── host.bat             # Windows batch wrapper executed by the browser
-│   ├── com.antidoomscroll.timer.json # Manifest linking the browser to the host
-│   └── register_host.reg    # Registry file for manual host registration
-└── extension/
-    ├── manifest.json        # Extension description and permissions
-    ├── background.js        # Background script monitoring video changes
-    └── icon.png             # Extension logo
-```
+The Chromium extension ID comes from the public `key` in `browser-extension/src/manifest.base.json`. Its private key is not in the repository; it is only needed to pack a `.crx` file, not for "Load unpacked" or for the Chrome Web Store.
 
 ---
 
 ## 🔧 Troubleshooting
 
-- **Registry Key Failures**: If the automatic setup fails to write registry values, run your Command Prompt or PowerShell terminal **as Administrator** and re-run `python setup.py`. Alternatively, you can double-click `bridge/register_host.reg` to manually import the registry settings.
-- **Extension Not Counting Videos**:
-  - Ensure the desktop GUI is running and the timer is active (`Start Timer` clicked).
-  - Verify that the extension is enabled in `chrome://extensions/` or `edge://extensions/`.
-  - Check that Python is added to your Windows system `PATH` so `host.bat` can execute `host.py`.
-- **Unexpected Browser Closes**: Remember that selecting the **Close Browser** action will close *all* windows of the targeted browsers (not just the tab where you were scrolling). Make sure to save any ongoing work in other browser windows before starting the timer.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you find a bug, have a feature request, or want to contribute code:
-1. Open an issue on the GitHub repository to discuss your ideas.
-2. Fork the repository, create a new branch for your feature, and submit a Pull Request.
-3. Make sure to test your changes on Windows with the extension installed before submitting.
+- **The counter does not move**: the app must be running (tray or menu bar) and the timer started. Then check the extension's ID (see above) and restart the browser once after installing the app.
+- **"Port 9005 is already in use"**: another program uses that port. Close it, or end an old copy of the Python version of this app.
+- **Moved the app?** Start it once from its new place; it updates the browser registration.
+- **Windows/macOS warnings at install**: the app is not code-signed yet (see the installation steps above).
 
 ---
 
@@ -134,9 +168,10 @@ Contributions are welcome! If you find a bug, have a feature request, or want to
 
 - **Konsti** — Lead Developer / Original Creator
 - **Antigravity** — AI Coding Assistant (by Google DeepMind)
-- **Libraries Used**:
-  - [pywebview](https://pywebview.flowrl.com/) to show the HTML/CSS/JavaScript interface in a native desktop window.
-  - [Cryptography](https://cryptography.io/) for generating browser-compatible secure keys.
+- **Claude** — AI Coding Assistant (by Anthropic), Tauri rewrite
+- **Built with**: [Tauri](https://tauri.app), [sysinfo](https://crates.io/crates/sysinfo), [esbuild](https://esbuild.github.io), [Vite](https://vite.dev).
+
+Version 1 (Python, Windows only) is in the Git history before the `tauri-rewrite` branch.
 
 ---
 

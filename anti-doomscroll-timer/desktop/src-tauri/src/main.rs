@@ -294,7 +294,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         let _ = start(handle.clone(), handle.state::<Core>(), None);
     }
 
-    // Register adt-host with the browsers (replaces the old setup.py).
+    // Register adt-host with the browsers.
     let home = app.path().home_dir()?;
     let data_dir = app.path().app_data_dir()?;
     thread::spawn(move || match native_host::install(&home, &data_dir) {
