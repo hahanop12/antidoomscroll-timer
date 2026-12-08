@@ -26,7 +26,11 @@ function build(target) {
 mkdirSync(binaries, { recursive: true });
 const out = join(binaries, `adt-host-${triple}${exe}`);
 if (triple === "universal-apple-darwin") {
-  const parts = ["aarch64-apple-darwin", "x86_64-apple-darwin"].map(build);
+  // Tauri compiles each architecture separately and wants a sidecar for each,
+  // then bundles the lipo'd universal one.
+  const archs = ["aarch64-apple-darwin", "x86_64-apple-darwin"];
+  const parts = archs.map(build);
+  archs.forEach((arch, i) => copyFileSync(parts[i], join(binaries, `adt-host-${arch}`)));
   execFileSync("lipo", ["-create", "-output", out, ...parts], { stdio: "inherit" });
 } else {
   copyFileSync(build(triple), out);

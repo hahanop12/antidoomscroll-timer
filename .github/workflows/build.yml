@@ -1,0 +1,127 @@
+# Builds and tests the desktop app on Windows, macOS and Linux and the
+# browser extension for Chromium and Firefox.
+# A tag like v2.0.0 also creates a draft GitHub release with all files.
+name: Build
+
+on:
+  push:
+    branches: [main, tauri-rewrite]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension:
+    name: Extension (Chromium, Firefox)
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: anti-doomscroll-timer/browser-extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: anti-doomscroll-timer/browser-extension/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit && npm run zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: anti-doomscroll-timer/browser-extension/dist/*.zip
+          if-no-files-found: error
+
+  desktop:
+    name: App (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            args: --target universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Windows
+            os: windows-latest
+            args: ""
+            rust-targets: ""
+          - name: Linux
+            os: ubuntu-22.04
+            args: ""
+            rust-targets: ""
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: anti-doomscroll-timer/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux packages for Tauri
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: anti-doomscroll-timer -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: anti-doomscroll-timer/desktop/package-lock.json
+      - run: npm ci
+
+      - name: Unit tests (app and adt-host)
+        run: npm run test
+
+      - name: Build and bundle
+        uses: tauri-apps/tauri-action@v0
+        id: tauri
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: anti-doomscroll-timer/desktop
+          args: ${{ matrix.args }}
+          # Only for tags: create (or add to) a draft release.
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('Anti-Doomscroll Timer {0}', github.ref_name) || '' }}
+          releaseDraft: true
+          prerelease: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.name }}
+          path: |
+            anti-doomscroll-timer/target/**/release/bundle/dmg/*.dmg
+            anti-doomscroll-timer/target/**/release/bundle/msi/*.msi
+            anti-doomscroll-timer/target/**/release/bundle/nsis/*.exe
+            anti-doomscroll-timer/target/**/release/bundle/appimage/*.AppImage
+            anti-doomscroll-timer/target/**/release/bundle/deb/*.deb
+          if-no-files-found: error
+
+  release-extension:
+    name: Add extension ZIPs to the draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [extension, desktop]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" *.zip --clobber --repo "${{ github.repository }}"
