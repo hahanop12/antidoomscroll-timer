@@ -54,7 +54,7 @@ swipe through Shorts. The handler logs to the system log under the subsystem
 | `adt-host` → app | tested (framed stdin) | built in CI | built in CI |
 | Extension, Chromium | tested in Brave (fresh profile, 4 swipes = +4, swiping back = +0) | not tested | not tested |
 | Extension, Firefox | not tested (not installed on the test Mac) | not tested | not tested |
-| Extension, Safari | handler tests pass; appex is universal, sandboxed, signed ad hoc and accepted by `pluginkit` as a Safari web extension of the app; not yet tried in Safari itself | – | – |
-| Close browsers | tested (Brave quit gently after ~1 s) | not tested | not tested |
+| Extension, Safari | tested in Safari 27.2 with "Allow unsigned extensions": URLs arrive through the .appex handler, one count per Short (1/3, 2/3, 3/3), the 4th ends the run with `limit` | – | – |
+| Close browsers | tested (Brave quit gently after ~1 s; Safari quit gently at the end of the Safari test) | not tested | not tested |
 | Standby | not tested (would put the test machine to sleep) | not tested | not tested |
 | Host manifests written | tested (Chrome, Brave) | registry code checked with `cargo check` | not tested |

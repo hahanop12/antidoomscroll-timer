@@ -34,7 +34,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx tsc --noEmit && npm run zip
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: extension
           path: anti-doomscroll-timer/browser-extension/dist/*.zip
@@ -111,7 +111,7 @@ jobs:
           releaseDraft: true
           prerelease: false
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: app-${{ matrix.name }}
           path: |
