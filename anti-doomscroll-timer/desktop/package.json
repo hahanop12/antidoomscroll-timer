@@ -1,0 +1,21 @@
+{
+  "name": "anti-doomscroll-timer-desktop",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "host": "node scripts/build-host.mjs",
+    "tauri": "tauri",
+    "test": "npm run host && cargo test --manifest-path ../Cargo.toml --workspace"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "typescript": "^5",
+    "vite": "^7"
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "adt-host"
+description = "Native-messaging host: forwards video URLs from the browser extension to the Anti-Doomscroll Timer app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"

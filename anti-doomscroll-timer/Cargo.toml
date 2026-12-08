@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["desktop/src-tauri", "host"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "CC-BY-SA-4.0"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

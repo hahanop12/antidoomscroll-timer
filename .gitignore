@@ -1,0 +1,21 @@
+# Build output
+target/
+node_modules/
+dist/
+build/
+anti-doomscroll-timer/desktop/src-tauri/binaries/
+anti-doomscroll-timer/desktop/src-tauri/gen/
+anti-doomscroll-timer/safari/build/
+
+# Python leftovers
+__pycache__/
+*.pyc
+
+# Never commit keys
+*.pem
+*.p12
+*.key
+
+# System files
+.DS_Store
+Thumbs.db
