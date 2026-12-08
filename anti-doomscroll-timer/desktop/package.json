@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "host": "node scripts/build-host.mjs",
     "tauri": "tauri",
-    "test": "npm run host && cargo test --manifest-path ../Cargo.toml --workspace"
+    "test": "npm run host && cargo test --manifest-path ../Cargo.toml --workspace",
+    "safari": "node ../safari/build.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2"

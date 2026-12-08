@@ -1,6 +1,6 @@
-// Builds the extension into dist/chromium/ and dist/firefox/ from one source.
-// With --zip it also writes dist/anti-doomscroll-timer-<target>-<version>.zip.
-// Safari is made from dist/chromium/ (see ../safari/).
+// Builds the extension into dist/chromium/, dist/firefox/ and dist/safari/ from
+// one source. With --zip it also writes dist/anti-doomscroll-timer-<target>-<version>.zip
+// for Chromium and Firefox. dist/safari/ is packed into the Safari app (see ../safari/).
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,10 +19,20 @@ function manifestFor(target) {
     // "key" pins the extension ID that the native-host manifest allows.
     return { ...manifest, key, minimum_chrome_version: "110", background: { service_worker: "background.js" } };
   }
+  if (target === "safari") {
+    // Safari ignores the Firefox ID; the extension belongs to its containing app.
+    return {
+      ...manifest,
+      background: { service_worker: "background.js" },
+      browser_specific_settings: { safari: { strict_min_version: "16.4" } },
+    };
+  }
   return { ...manifest, background: { scripts: ["background.js"] }, browser_specific_settings };
 }
 
-for (const target of ["chromium", "firefox"]) {
+const targets = { chromium: ["chrome110"], firefox: ["firefox128"], safari: ["safari16"] };
+
+for (const target of Object.keys(targets)) {
   const out = join(root, "dist", target);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -31,12 +41,12 @@ for (const target of ["chromium", "firefox"]) {
     outdir: out,
     bundle: true,
     format: "iife",
-    target: target === "chromium" ? ["chrome110", "safari16"] : ["firefox128"],
+    target: targets[target],
     logLevel: "warning",
   });
   cpSync(join(root, "icons"), join(out, "icons"), { recursive: true });
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifestFor(target), null, 2) + "\n");
-  if (zip) {
+  if (zip && target !== "safari") {
     const file = join(root, "dist", `anti-doomscroll-timer-${target}-${version}.zip`);
     rmSync(file, { force: true });
     execFileSync("zip", ["-qr", file, "."], { cwd: out });

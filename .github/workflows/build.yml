@@ -25,8 +25,8 @@ jobs:
       run:
         working-directory: anti-doomscroll-timer/browser-extension
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -34,7 +34,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx tsc --noEmit && npm run zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: extension
           path: anti-doomscroll-timer/browser-extension/dist/*.zip
@@ -63,7 +63,7 @@ jobs:
       run:
         working-directory: anti-doomscroll-timer/desktop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Linux packages for Tauri
         if: runner.os == 'Linux'
@@ -78,12 +78,21 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: anti-doomscroll-timer -> target
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: anti-doomscroll-timer/desktop/package-lock.json
+          cache-dependency-path: |
+            anti-doomscroll-timer/desktop/package-lock.json
+            anti-doomscroll-timer/browser-extension/package-lock.json
       - run: npm ci
+
+      # The macOS app carries the Safari extension, built from browser-extension/.
+      - name: Safari extension (dependencies and tests)
+        if: runner.os == 'macOS'
+        run: |
+          npm ci --prefix ../browser-extension
+          node ../safari/build.mjs --test
 
       - name: Unit tests (app and adt-host)
         run: npm run test
@@ -102,7 +111,7 @@ jobs:
           releaseDraft: true
           prerelease: false
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: app-${{ matrix.name }}
           path: |
@@ -119,7 +128,7 @@ jobs:
     needs: [extension, desktop]
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: extension
       - env:

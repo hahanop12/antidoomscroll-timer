@@ -2,7 +2,7 @@
 
 **Anti-Doomscroll Timer** helps you stop endless scrolling through YouTube Shorts and Instagram Reels. A small desktop app counts the Shorts and Reels you watch and keeps the time. When your time or video limit is reached, it closes your browsers and, if you want, puts the computer to sleep.
 
-It runs on **Windows, macOS and Linux**. The browser extension works in **Chrome, Edge, Brave, Opera and Firefox**. Safari support is in progress. All browsers share **one limit**: they all report to the same app.
+It runs on **Windows, macOS and Linux**. The browser extension works in **Chrome, Edge, Brave, Opera, Firefox and Safari**. All browsers share **one limit**: they all report to the same app.
 
 ---
 
@@ -83,7 +83,16 @@ Firefox only keeps add-ons that Mozilla has signed. Until the add-on is on addon
 
 ### Safari
 
-Coming later: Safari needs an extension bundled inside the app, which has to be signed with an Apple Developer account.
+The Safari extension comes with the macOS app; there is nothing extra to download. Because the app is not signed with an Apple Developer account, Safari only loads the extension while unsigned extensions are allowed:
+
+1. Install the app and open it once.
+2. In Safari, open **Settings → Advanced** and turn on **Show features for web developers**.
+3. Open **Settings → Developer** and turn on **Allow unsigned extensions** (asks for your password).
+4. Open **Settings → Extensions**, turn on **Anti-Doomscroll Timer**, and allow it on **youtube.com** and **instagram.com** (or "Always allow on every website").
+
+Safari turns **Allow unsigned extensions** off every time it quits, so repeat step 3 after each Safari restart. This goes away once the app is signed and notarized.
+
+In Safari the extension does not use `adt-host`: it talks to a small handler inside the app (`Contents/PlugIns/AntiDoomscrollTimerSafari.appex`), which sends the same `{"url": "…"}` line to the app.
 
 ---
 
@@ -113,6 +122,7 @@ Browser extension (TypeScript) ──native messaging──> adt-host (Rust) ─
 
 - The **extension** watches the address of YouTube and Instagram tabs. For every new Short or Reel it sends the address (without query) to `adt-host`.
 - **adt-host** is a tiny program that the browser starts. It passes each address on to the app as one JSON line, `{"url": "…"}`, and drops it if the app is not running.
+- In **Safari**, the extension sends the address to its handler inside the macOS app instead (Swift, `safari/`), which forwards the same line.
 - The **app** listens only on `127.0.0.1:9005` (your own computer), runs the timer and the actions, and writes the native-messaging registration for every browser at each start:
   - Windows: registry keys under `HKEY_CURRENT_USER\Software\…\NativeMessagingHosts` for Chrome, Chromium, Edge, Brave and Firefox.
   - macOS: `~/Library/Application Support/<browser>/NativeMessagingHosts/` and `~/Library/Application Support/Mozilla/NativeMessagingHosts/`.
@@ -139,19 +149,34 @@ npm run tauri build     # installers in ../target/release/bundle/
 cd ../browser-extension
 npm install
 npm test
-npm run build           # dist/chromium/ and dist/firefox/
+npm run build           # dist/chromium/, dist/firefox/ and dist/safari/
+
+# Safari handler (macOS, needs Xcode or the Command Line Tools)
+node ../safari/build.mjs --test   # tests for the TCP forwarding
+node ../safari/build.mjs          # safari/build/AntiDoomscrollTimerSafari.appex
 ```
+
+On macOS, `npm run tauri build` builds the Safari extension itself and puts it into the app (see `desktop/src-tauri/tauri.macos.conf.json`). `npm run tauri dev` leaves it out.
 
 | Folder | Contents |
 |---|---|
 | `anti-doomscroll-timer/desktop/` | Tauri app: `src/` is the window (TypeScript), `src-tauri/src/` the core (Rust: timer, settings, TCP server, actions, browser registration) |
 | `anti-doomscroll-timer/host/` | `adt-host`, the native-messaging helper (Rust) |
 | `anti-doomscroll-timer/browser-extension/` | the extension for all browsers (TypeScript) |
+| `anti-doomscroll-timer/safari/` | Safari's native handler (Swift) and its build script; no Xcode project needed |
 | `.github/workflows/build.yml` | builds Windows, macOS, Linux and the extension ZIPs; a `v*` tag creates a draft release |
 
 [`TESTING.md`](anti-doomscroll-timer/TESTING.md) lists the tests and what has been tested on which system.
 
 The Chromium extension ID comes from the public `key` in `browser-extension/src/manifest.base.json`. Its private key is not in the repository; it is only needed to pack a `.crx` file, not for "Load unpacked" or for the Chrome Web Store.
+
+### Code signing (not done yet)
+
+Nothing is signed by a publisher yet, which is why the installation steps above need workarounds. What signing would take:
+
+- **macOS**: an Apple Developer account. Put the "Developer ID Application" identity into `signingIdentity` in `desktop/src-tauri/tauri.macos.conf.json` (today `"-"`, ad hoc), set `hardenedRuntime` to `true`, and notarize (tauri-action reads `APPLE_*` secrets). `Entitlements.plist` already allows the Apple Events that "Close browsers" needs. `safari/build.mjs` must then sign the extension with the same identity. After that Gatekeeper opens the app normally and Safari loads the extension without "Allow unsigned extensions".
+- **Windows**: an Authenticode certificate, set up in `bundle.windows` of `tauri.conf.json`; until the certificate has a reputation, SmartScreen may still warn.
+- **Firefox**: upload the Firefox ZIP to addons.mozilla.org (listed, or unlisted for self-distribution) to get it signed.
 
 ---
 

@@ -5,6 +5,7 @@
 ```bash
 cd anti-doomscroll-timer/desktop && npm run test        # builds adt-host, then cargo test for app + host
 cd anti-doomscroll-timer/browser-extension && npm test  # URL matching, extension IDs match the app
+node anti-doomscroll-timer/safari/build.mjs --test      # macOS: Safari handler's message check and TCP forwarding
 ```
 
 The Rust tests cover the timer (grace video, duplicates, `stopped` without
@@ -32,6 +33,18 @@ stay open when the limit is reached:
 `%APPDATA%\com.antidoomscroll.timer\config.json` (Windows),
 `~/.config/com.antidoomscroll.timer/config.json` (Linux).
 
+## Safari by hand
+
+```bash
+cd anti-doomscroll-timer/desktop && npm run tauri build -- --bundles app
+pluginkit -m -i com.antidoomscroll.timer.safari-extension   # listed after the app was opened once
+```
+
+Then follow the Safari steps in the main README (allow unsigned extensions,
+turn the extension on, allow it on YouTube and Instagram), start a timer and
+swipe through Shorts. The handler logs to the system log under the subsystem
+`com.antidoomscroll.timer.safari-extension` when the app cannot be reached.
+
 ## Status
 
 | What | macOS | Windows | Linux |
@@ -41,6 +54,7 @@ stay open when the limit is reached:
 | `adt-host` → app | tested (framed stdin) | built in CI | built in CI |
 | Extension, Chromium | tested in Brave (fresh profile, 4 swipes = +4, swiping back = +0) | not tested | not tested |
 | Extension, Firefox | not tested (not installed on the test Mac) | not tested | not tested |
+| Extension, Safari | handler tests pass; appex is universal, sandboxed, signed ad hoc and accepted by `pluginkit` as a Safari web extension of the app; not yet tried in Safari itself | – | – |
 | Close browsers | tested (Brave quit gently after ~1 s) | not tested | not tested |
 | Standby | not tested (would put the test machine to sleep) | not tested | not tested |
 | Host manifests written | tested (Chrome, Brave) | registry code checked with `cargo check` | not tested |
