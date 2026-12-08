@@ -235,10 +235,14 @@ fn sync_autostart(app: &AppHandle, wanted: bool) {
         return;
     }
     let launcher = app.autolaunch();
-    let result = match (wanted, launcher.is_enabled()) {
-        (true, Ok(false)) | (true, Err(_)) => launcher.enable(),
-        (false, Ok(true)) => launcher.disable(),
-        _ => Ok(()),
+    // enable() is written again at every start so the entry follows the app
+    // when it was moved or updated; an old entry may point to a stale path.
+    let result = if wanted {
+        launcher.enable()
+    } else if launcher.is_enabled().unwrap_or(false) {
+        launcher.disable()
+    } else {
+        Ok(())
     };
     if let Err(e) = result {
         eprintln!("[autostart] {e}");
