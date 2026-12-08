@@ -31,8 +31,8 @@ Follow these step-by-step instructions to get the tool up and running on your PC
 ### Step 1: Clone the Repository
 Clone the repository to your local machine and navigate into the project directory:
 ```bash
-git clone https://github.com/Konsti/anti-doomscroll-timer.git
-cd anti-doomscroll-timer
+git clone https://github.com/hahanop12/antidoomscroll-timer.git
+cd antidoomscroll-timer/anti-doomscroll-timer
 ```
 
 ### Step 2: Install Python Dependencies
