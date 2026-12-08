@@ -137,24 +137,14 @@ Contributions are welcome! If you find a bug, have a feature request, or want to
 
 ## 📄 License & Usage
 
-This project is licensed under the GNU General Public License v3.0 (GPLv3) - see the [LICENSE](LICENSE) file for details.
-
-### What this means:
-- **Commercial Use:** Permitted, provided any derivative work is also open-sourced under the GPLv3.
-- **Modification & Distribution:** You can freely fork, change, and share this software.
-- **Source Disclosure:** Anyone distributing a modified version of this tool must make their source code publicly available under the same license.
-- **Attribution:** Original credits to **Konsti** must be preserved.
-
----
-
-### License Agreement
-
 Copyright (c) 2026 Konsti
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to use, copy, modify, and publish the Software, subject to the following conditions:
+This project is licensed under the [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/) - see the [LICENSE](LICENSE) file for details.
 
-1. The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-2. The original author (Konsti) must be clearly and visibly attributed upon any publication or redistribution of the Software.
-3. The Software may NOT be used, sold, or monetized for commercial purposes without prior written consent from the author. For inquiries regarding commercial usage, contact the author via email.
+### What this means:
+- **Commercial Use:** Permitted.
+- **Modification & Distribution:** You can freely fork, change, and share this software.
+- **Attribution:** You must credit **Konsti**, link to the license and indicate if you made changes.
+- **ShareAlike:** If you remix, transform, or build upon this software, you must distribute your contributions under the same license (or a license Creative Commons lists as compatible).
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+This is a summary only; the license text is authoritative.
