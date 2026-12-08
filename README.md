@@ -21,6 +21,7 @@ To run this tool, your system must meet the following requirements:
 - **Operating System**: Windows 10 or Windows 11.
 - **Python**: Python >= 3.10 installed on your system.
 - **Browser**: Any Chromium-based web browser (such as Google Chrome, Microsoft Edge, Brave, Opera, etc.).
+- **Microsoft Edge WebView2 Runtime**: Used to display the app window. It is preinstalled on Windows 10 and 11; if it is missing, install it from Microsoft.
 
 ---
 
@@ -36,7 +37,7 @@ cd antidoomscroll-timer/anti-doomscroll-timer
 ```
 
 ### Step 2: Install Python Dependencies
-Install the required packages using `pip`. These include `customtkinter` (for the GUI), `pillow` (for image processing), and `cryptography` (for secure extension configuration):
+Install the required packages using `pip`. These include `pywebview` (shows the HTML/CSS/JavaScript interface in a native window) and `cryptography` (for secure extension configuration):
 ```bash
 pip install -r app/requirements.txt
 ```
@@ -88,7 +89,12 @@ Here is an overview of the project file tree and where key components reside:
 ```
 anti-doomscroll-timer/
 ├── app/
-│   ├── main.py              # Main CustomTkinter GUI application
+│   ├── main.py              # Desktop app: timer, socket server, system actions (opens the web UI via pywebview)
+│   ├── web/                 # User interface
+│   │   ├── index.html       # Layout
+│   │   ├── style.css        # Light / dark themes
+│   │   ├── app.js           # UI logic, talks to main.py through window.pywebview.api
+│   │   └── i18n.js          # Translations (DE, EN, FR, ZH, RU)
 │   ├── requirements.txt     # Python application dependencies
 │   └── config.json          # Persistent configuration settings
 ├── bridge/
@@ -129,8 +135,7 @@ Contributions are welcome! If you find a bug, have a feature request, or want to
 - **Konsti** — Lead Developer / Original Creator
 - **Antigravity** — AI Coding Assistant (by Google DeepMind)
 - **Libraries Used**:
-  - [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) for the modern dark-themed GUI.
-  - [Pillow](https://python-pillow.org/) for image formatting.
+  - [pywebview](https://pywebview.flowrl.com/) to show the HTML/CSS/JavaScript interface in a native desktop window.
   - [Cryptography](https://cryptography.io/) for generating browser-compatible secure keys.
 
 ---

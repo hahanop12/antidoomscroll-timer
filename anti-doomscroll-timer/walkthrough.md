@@ -7,8 +7,8 @@ Dieses Dokument beschreibt die implementierten Dateien und die Funktionsweise de
 Das Projekt wurde erfolgreich unter `C:\Users\Konsti\.gemini\antigravity\scratch\anti-doomscroll-timer` angelegt. Hier ist eine Übersicht über die erstellten Dateien:
 
 1. **`setup.py`**: Das zentrale Skript, das die Python-Abhängigkeiten installiert, die Schlüssel für die Browser-Erweiterung generiert, die Manifeste mit absoluten Pfaden erstellt und den Native Messaging Host in der Windows-Registrierung einträgt.
-2. **`app/main.py`**: Die Hauptanwendung. Sie bietet ein modernes Dark-Mode-Interface (mithilfe von `customtkinter`), einen Live-Timer-Countdown, einen Video-Zähler und steuert die Windows-Systemaktionen (Browser schießen und Standby).
-3. **`app/requirements.txt`**: Die Abhängigkeiten für die Python-App (`customtkinter`, `pillow` und `cryptography`).
+2. **`app/main.py`**: Die Hauptanwendung. Sie öffnet die Oberfläche aus `app/web/` (HTML, CSS, JavaScript) mit `pywebview` in einem eigenen Fenster, führt den Timer und den Video-Zähler und steuert die Windows-Systemaktionen (Browser schießen und Standby).
+3. **`app/requirements.txt`**: Die Abhängigkeiten für die Python-App (`pywebview`; `setup.py` installiert zusätzlich `cryptography`).
 4. **`extension/manifest.json`**: Die Manifestdatei für die Chrome/Edge-Erweiterung (wird von `setup.py` mit dem generierten PublicKey befüllt).
 5. **`extension/background.js`**: Das Hintergrundskript der Erweiterung. Es überwacht Web-Aktivitäten auf YouTube und Instagram und leitet Shorts/Reels-URLs an den Native Messaging Host weiter.
 6. **`extension/icon.png`**: Ein professionell generiertes Symbolbild für die Erweiterung.
@@ -21,10 +21,10 @@ Das Projekt wurde erfolgreich unter `C:\Users\Konsti\.gemini\antigravity\scratch
 
 ## Funktionsweise der Komponenten
 
-### 1. Die Python-App (CustomTkinter GUI)
-Die App nutzt `customtkinter` für eine ansprechende Oberfläche.
+### 1. Die Python-App und die Web-Oberfläche
+Die Oberfläche ist eine HTML/CSS/JavaScript-Seite (`app/web/`), die `pywebview` in einem nativen Fenster anzeigt (unter Windows mit WebView2, daher wird sie von „Browser schließen“ nicht beendet). `app.js` ruft Python-Funktionen über `window.pywebview.api` auf (`start`, `stop`, `get_state`, `get_config`, `save_config`) und fragt den Zustand alle 250 ms ab. Timer, Zähler und Aktionen laufen in Python, damit sie auch dann greifen, wenn das Fenster hängt.
 - **Benutzeroberfläche**: Ein stylisches dunkelgraues Design mit blauen und grünen Akzenten. Der Benutzer kann die Zeit und die maximale Anzahl an Videos auswählen. Ein großer Button startet den Countdown.
-- **Hintergrund-Socket**: Beim Start der App wird im Hintergrund ein TCP-Server auf Port `9005` gestartet. Er empfängt Nachrichten in Echtzeit. Da grafische Benutzeroberflächen nicht threadsicher sind, werden eingehende URLs in eine thread-sichere `queue.Queue` geschrieben und vom Hauptthread alle 100ms abgefragt.
+- **Hintergrund-Socket**: Beim Start der App wird im Hintergrund ein TCP-Server auf Port `9005` gestartet. Er empfängt Nachrichten in Echtzeit. Eingehende URLs werden direkt an den Timer übergeben, der seinen Zustand mit einem Lock schützt.
 - **Eindeutigkeit**: Um Fehlzählungen bei Seitenaktualisierungen zu vermeiden, werden empfangene Video-URLs in einem `set()` gespeichert und nur einmal gezählt.
 - **Verzögertes Limit-Triggering**: Wenn das eingestellte Video-Limit erreicht wird (z. B. 2/2), wird die Aktion (wie das Schließen des Browsers oder Standby) nicht sofort ausgeführt. Der Benutzer kann das letzte erlaubte Video fertig anschauen. Die UI warnt den Benutzer farblich (Orange und "Letztes Video!"). Erst wenn der Benutzer zum nächsten Video weiterscrollt (sobald der Zähler das Limit überschreitet), werden die ausgewählten Aktionen ausgeführt.
 - **Systemaktionen**:

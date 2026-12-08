@@ -1,0 +1,282 @@
+/* ---------- Colour themes ---------- */
+:root {
+    --bg: #f2f2f4;
+    --card: #ffffff;
+    --border: #d4d4da;
+    --text: #1b1b1f;
+    --muted: #5c5c66;
+    --hover: #e6e6ea;
+    --blue: #1d4ed8;
+    --blue-hover: #1e40af;
+    --green: #15803d;
+    --green-btn: #16a34a;
+    --green-btn-hover: #15803d;
+    --orange: #c2410c;
+    --red: #b91c1c;
+    --red-btn: #dc2626;
+    --red-btn-hover: #b91c1c;
+    --track: #dcdce2;
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --bg: #242424;
+    --card: #1e1e1e;
+    --border: #3a3a3e;
+    --text: #ececef;
+    --muted: #a6a6ad;
+    --hover: #2e2e32;
+    --blue: #3b8ed0;
+    --blue-hover: #2d74b3;
+    --green: #2ecc71;
+    --green-btn: #2ecc71;
+    --green-btn-hover: #27ae60;
+    --orange: #e67e22;
+    --red: #e74c3c;
+    --red-btn: #e74c3c;
+    --red-btn-hover: #c0392b;
+    --track: #3a3a3e;
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] {
+        --bg: #242424;
+        --card: #1e1e1e;
+        --border: #3a3a3e;
+        --text: #ececef;
+        --muted: #a6a6ad;
+        --hover: #2e2e32;
+        --blue: #3b8ed0;
+        --blue-hover: #2d74b3;
+        --green: #2ecc71;
+        --green-btn: #2ecc71;
+        --green-btn-hover: #27ae60;
+        --orange: #e67e22;
+        --red: #e74c3c;
+        --red-btn: #e74c3c;
+        --red-btn-hover: #c0392b;
+        --track: #3a3a3e;
+        color-scheme: dark;
+    }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+    padding: 18px 24px 20px;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow-y: auto;
+}
+
+[hidden] { display: none !important; }
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Header ---------- */
+.topbar {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 32px;
+}
+
+.icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+.lang-btn {
+    border-color: var(--border);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gear-btn { font-size: 22px; line-height: 1; }
+
+.lang { position: relative; }
+
+.lang-menu {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    z-index: 10;
+    width: 124px;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.lang-menu button {
+    display: block;
+    width: 100%;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lang-menu button:hover,
+.lang-menu button:focus-visible { background: var(--blue); color: #fff; outline: none; }
+
+.lang-menu button[aria-current="true"] { font-weight: 700; }
+
+h1 {
+    margin: -26px 0 4px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.subtitle {
+    margin: 0 0 18px;
+    text-align: center;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--muted);
+}
+
+/* ---------- Dashboard ---------- */
+.status-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px 14px;
+    text-align: center;
+}
+
+.countdown {
+    font: 700 36px/1.15 Consolas, "Cascadia Mono", ui-monospace, Menlo, monospace;
+    letter-spacing: 1px;
+    color: var(--blue);
+    transition: color 0.2s;
+    font-variant-numeric: tabular-nums;
+}
+
+.countdown.is-running { color: var(--green); }
+.countdown.is-warning { color: var(--orange); }
+.countdown.is-danger  { color: var(--red); }
+
+.progress {
+    height: 8px;
+    margin: 12px 0 10px;
+    border-radius: 4px;
+    background: var(--track);
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 4px;
+    background: var(--blue);
+    transition: width 0.25s linear, background-color 0.2s;
+}
+
+.countdown.is-running ~ .progress .progress-bar { background: var(--green); }
+.countdown.is-warning ~ .progress .progress-bar { background: var(--orange); }
+.countdown.is-danger  ~ .progress .progress-bar { background: var(--red); }
+
+.info {
+    min-height: 20px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.info.is-warning { color: var(--orange); font-weight: 600; }
+.info.is-danger  { color: var(--red); font-weight: 600; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.btn-start { background: var(--green-btn); }
+.btn-start:hover { background: var(--green-btn-hover); }
+.btn-stop { background: var(--red-btn); }
+.btn-stop:hover { background: var(--red-btn-hover); }
+.btn-primary { background: var(--blue); }
+.btn-primary:hover { background: var(--blue-hover); }
+
+/* ---------- Settings ---------- */
+#settings h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+#settings h3 {
+    margin: 16px 0 6px;
+    font-size: 14px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.row input,
+.row select {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+}
+
+.row input:focus,
+.row select:focus { border-color: var(--blue); outline: none; }
+
+.check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 4px 0;
+    cursor: pointer;
+}
+
+.check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--blue);
+    cursor: pointer;
+}

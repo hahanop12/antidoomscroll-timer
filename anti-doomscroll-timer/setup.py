@@ -24,7 +24,7 @@ def _ensure_pip():
 
 def install_dependencies():
     """Install required packages and return True on success."""
-    print("Installing python dependencies (customtkinter, pillow, cryptography)...")
+    print("Installing python dependencies (pywebview, cryptography)...")
     if not _ensure_pip():
         print("ERROR: pip is not available for this Python interpreter.")
         print(f"  Interpreter: {sys.executable}")
@@ -33,7 +33,7 @@ def install_dependencies():
         return False
     try:
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "customtkinter", "pillow", "cryptography"],
+            [sys.executable, "-m", "pip", "install", "pywebview", "cryptography"],
             check=True
         )
         # Make newly installed packages visible to the current process.
@@ -45,7 +45,7 @@ def install_dependencies():
         return True
     except Exception as e:
         print(f"Error installing dependencies: {e}")
-        print("Please run manually: pip install customtkinter pillow cryptography\n")
+        print("Please run manually: pip install pywebview cryptography\n")
         return False
 
 def generate_extension_keys_and_manifests():
